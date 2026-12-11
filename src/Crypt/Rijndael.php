@@ -131,7 +131,13 @@ class Rijndael extends Base
             $args[2] = isset($args[2]) ? $args[2] : 'sha1';
             $args[3] = 'phpseclib';
         }
+        try {
+            $this->cipher->setPassword(...$args);
+        } catch (\Exception $e) {
+            user_error($e->getMessage());
+            return false;
+        }
         $this->password = $args;
-        $this->cipher->setPassword(...$args);
+        return true;
     }
 }

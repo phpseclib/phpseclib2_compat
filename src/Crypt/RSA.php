@@ -824,6 +824,8 @@ class RSA
      * If $plaintext exceeds those limits it will be broken up so that it does and the resultant ciphertext's will
      * be concatenated together.
      *
+     * decrypt() only accepts a single block, so ciphertexts produced from such plaintexts can't be decrypted by it.
+     *
      * @see self::decrypt()
      * @access public
      * @param string $plaintext
@@ -867,10 +869,13 @@ class RSA
     /**
      * Decryption
      *
+     * Only a single block is accepted. With self::ENCRYPTION_OAEP and self::ENCRYPTION_PKCS1 the ciphertext has to be
+     * exactly as long as the modulus.
+     *
      * @see self::encrypt()
      * @access public
-     * @param string $plaintext
-     * @return string
+     * @param string $ciphertext
+     * @return string|false
      */
     public function decrypt($ciphertext)
     {
@@ -882,19 +887,11 @@ class RSA
             $key = $key->asPrivateKey();
         }
         if ($key instanceof PrivateKey) {
-            $len = $key->getLength() >> 3;
-            $ciphertext = str_split($ciphertext, $len);
-            $ciphertext[count($ciphertext) - 1] = str_pad($ciphertext[count($ciphertext) - 1], $len, chr(0), STR_PAD_LEFT);
-
-            $plaintext = '';
-            foreach ($ciphertext as $c) {
-                try {
-                    $plaintext.= $key->decrypt($c);
-                } catch (\Exception $e) {
-                    return false;
-                }
+            try {
+                return $key->decrypt($ciphertext);
+            } catch (\Exception $e) {
+                return false;
             }
-            return $plaintext;
         }
 
         return false;
