@@ -340,9 +340,15 @@ abstract class Base
      */
     public function setPassword($password, $method = 'pbkdf2')
     {
-        $this->password = func_get_args();
         $this->cipher->setKeyLength($this->key_length);
-        $this->cipher->setPassword(...func_get_args());
+        try {
+            $this->cipher->setPassword(...func_get_args());
+        } catch (\Exception $e) {
+            user_error($e->getMessage());
+            return false;
+        }
+        $this->password = func_get_args();
+        return true;
     }
 
     /**
