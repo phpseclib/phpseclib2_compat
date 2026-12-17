@@ -218,6 +218,26 @@ class SSH2
     }
 
     /**
+     * Inputs a command into an interactive shell.
+     *
+     * phpseclib 3's write() doesn't return anything whereas phpseclib 2's returns true on success
+     *
+     * @param string $cmd
+     * @return bool
+     * @access public
+     */
+    public function write($cmd)
+    {
+        try {
+            $this->ssh->write($cmd);
+            return true;
+        } catch (\Exception $e) {
+            user_error($e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      *  __call() magic method
      *
      * @access public

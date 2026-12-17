@@ -486,8 +486,15 @@ class RSA
      */
     public function setPrivateKey($key = false)
     {
-        if ($key === false && $this->key instanceof RSA2) {
-            $this->key = $this->key->asPrivateKey();
+        if ($key === false) {
+            // phpseclib 2 returned true when there was a key to treat as a private key and false otherwise
+            if (!$this->key instanceof RSA2) {
+                return false;
+            }
+            if ($this->key instanceof PublicKey) {
+                $this->key = $this->key->asPrivateKey();
+            }
+            return true;
         }
 
         try {
