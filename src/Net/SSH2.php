@@ -248,6 +248,7 @@ class SSH2
             return $this->ssh->$name(...$args);
         } catch (\Exception $e) {
             user_error($e->getMessage());
+            return false;
         }
     }
 }
