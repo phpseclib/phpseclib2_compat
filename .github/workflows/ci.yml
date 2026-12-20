@@ -23,7 +23,7 @@ jobs:
                     rm tests/Functional/Net/SCPSSH2UserStoryTest.php
                     rm tests/Unit/Net/SSH1Test.php
                     php .github/workflows/update.php
-            -   name: Use the latest phpseclib 4.0 branch
+            -   name: Use the latest phpseclib 3.0 branch
                 run: composer require --no-update phpseclib/phpseclib:3.0.x-dev
             -   name: Composer Install
                 env:
