@@ -305,4 +305,23 @@ class BigInteger
         $temp->bigint = $this->bigint->abs()->bitwise_xor($x->bigint->abs());
         return $temp;
     }
+
+    /**
+     * Logical Right Shift
+     *
+     * phpseclib 2 rounds negative numbers towards zero (eg. -49 >> 4 == -3) whereas phpseclib 3's GMP engine rounds
+     * them towards negative infinity (eg. -49 >> 4 == -4)
+     *
+     * @param int $shift
+     * @access public
+     * @return \phpseclib\Math\BigInteger
+     */
+    public function bitwise_rightShift($shift)
+    {
+        $temp = new static;
+        $temp->bigint = $this->bigint->isNegative() ?
+            $this->bigint->abs()->bitwise_rightShift($shift)->negate() :
+            $this->bigint->bitwise_rightShift($shift);
+        return $temp;
+    }
 }
