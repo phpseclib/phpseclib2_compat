@@ -22,10 +22,9 @@ jobs:
                     mv temp/tests tests
                     rm tests/Functional/Net/SCPSSH2UserStoryTest.php
                     rm tests/Unit/Net/SSH1Test.php
-                    rm tests/Unit/Net/SSH2UnitTest.php
-                    rm tests/Unit/Net/SFTPUnitTest.php
-                    rm tests/Unit/Math/BigInteger/InternalTest.php
                     php .github/workflows/update.php
+            -   name: Use the latest phpseclib 3.0 branch
+                run: composer require --no-update phpseclib/phpseclib:3.0.x-dev
             -   name: Composer Install
                 env:
                     COMPOSER_NO_SECURITY_BLOCKING: 1

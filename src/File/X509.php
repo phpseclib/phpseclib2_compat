@@ -186,6 +186,17 @@ class X509
     private $x509;
 
     /**
+     * The private key passed to setPrivateKey()
+     *
+     * phpseclib 2's sign methods take the signature algorithm as a parameter whereas phpseclib 3's use the private
+     * key's hash so the hash is set on this before the private key is passed to phpseclib 3
+     *
+     * @var \phpseclib3\Crypt\Common\PrivateKey
+     * @access private
+     */
+    private $privateKey;
+
+    /**
      * Default Constructor.
      *
      * @return \phpseclib\File\X509
@@ -204,6 +215,46 @@ class X509
      * @access public
      */
     public function __call($name, $args)
+    {
+        // phpseclib 2's sign methods take the signature algorithm as a parameter whereas phpseclib 3's use the hash
+        // of the private key
+        switch ($name) {
+            case 'sign':
+            case 'signCRL':
+                $signer = isset($args[0]) && $args[0] instanceof self ? $args[0] : null;
+                $index = 2;
+                break;
+            case 'signCSR':
+            case 'signSPKAC':
+                $signer = $this;
+                $index = 0;
+        }
+        if (isset($index)) {
+            $signatureAlgorithm = isset($args[$index]) ? $args[$index] : 'sha1WithRSAEncryption';
+            unset($args[$index]);
+            if (isset($signer) && $signer->privateKey instanceof \phpseclib3\Crypt\RSA) {
+                // phpseclib 2 only supported these signature algorithms
+                if (!preg_match('#^(md2|md5|sha1|sha224|sha256|sha384|sha512)WithRSAEncryption$#', $signatureAlgorithm, $matches)) {
+                    return false;
+                }
+                $signer->x509->setPrivateKey($signer->privateKey->withHash($matches[1]));
+                try {
+                    return $this->passThrough($name, $args);
+                } finally {
+                    $signer->x509->setPrivateKey($signer->privateKey);
+                }
+            }
+        }
+
+        return $this->passThrough($name, $args);
+    }
+
+    /**
+     * Passes a call through to phpseclib3\File\X509, converting the parameters and the return value
+     *
+     * @access private
+     */
+    private function passThrough($name, $args)
     {
         foreach ($args as &$arg) {
             if ($arg instanceof \phpseclib\File\X509) {
@@ -357,6 +408,7 @@ class X509
             if ($key instanceof \phpseclib3\Crypt\RSA) {
                 $key = $key->withPadding(\phpseclib3\Crypt\RSA::SIGNATURE_PKCS1);
             }
+            $this->privateKey = $key;
             $this->x509->setPrivateKey($key);
         }
     }
